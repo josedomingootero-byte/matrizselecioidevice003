@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matriz de Selección - iDevices eXeLearning</title>
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/300.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/400.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/500.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/600.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/700.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/800.css" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0e27;
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #e0e6f0;
+        }
+
+        canvas#bgCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .app-wrapper {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 20px;
+            gap: 16px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* HEADER */
+        .header {
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            padding: 24px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideDown 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header-left { display: flex; align-items: center; gap: 18px; }
+        .header-logo {
+            width: 52px; height: 52px;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6);
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 8px 30px rgba(96, 165, 250, 0.3);
+        }
+
+        .header-text h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .header-text p {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.45);
+            margin-top: 4px;
+            font-weight: 400;
+        }
+
+        .header-stats { display: flex; gap: 16px; }
+
+        .stat-item {
+            text-align: center;
+            padding: 10px 18px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.06);
+            animation: fadeIn 1s 0.3s both;
+            transition: all 0.3s;
+        }
+
+        .stat-item:hover {
+            background: rgba(96, 165, 250, 0.08);
+            border-color: rgba(96, 165, 250, 0.2);
+            transform: translateY(-2px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: rgba(255,255,255,0.35);
+            margin-top: 2px;
+            font-weight: 600;
+        }
+
+        /* CATEGORY BAR */
+        .category-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            animation: slideUp 0.8s 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .cat-pill {
+            padding: 10px 20px;
+            border-radius: 14px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: all 0.3s;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .cat-pill:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        .cat-pill.active-pill { border-width: 2px; }
+        
+        .cat-pill.pill-fund { color: #60a5fa; }
+        .cat-pill.pill-fund:hover, .cat-pill.pill-fund.active-pill { background: rgba(59, 130, 246, 0.12); border-color: rgba(59, 130, 246, 0.4); }
+        .cat-pill.pill-abp { color: #fb923c; }
+        .cat-pill.pill-abp:hover, .cat-pill.pill-abp.active-pill { background: rgba(251, 146, 60, 0.12); border-color: rgba(251, 146, 60, 0.4); }
+        .cat-pill.pill-simu { color: #fbbf24; }
+        .cat-pill.pill-simu:hover, .cat-pill.pill-simu.active-pill { background: rgba(250, 204, 21, 0.1); border-color: rgba(250, 204, 21, 0.3); }
+        .cat-pill.pill-eval { color: #c084fc; }
+        .cat-pill.pill-eval:hover, .cat-pill.pill-eval.active-pill { background: rgba(168, 85, 247, 0.12); border-color: rgba(168, 85, 247, 0.4); }
+        .cat-pill.pill-gami { color: #4ade80; }
+        .cat-pill.pill-gami:hover, .cat-pill.pill-gami.active-pill { background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.4); }
+
+        .cat-count {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 0.7rem;
+        }
+
+        /* MAIN LAYOUT */
+        .dashboard-container {
+            display: flex;
+            gap: 16px;
+            flex: 1;
+            animation: slideUp 0.8s 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+            overflow: hidden;
+        }
+
+        /* FILTERS */
+        .filters-panel {
+            width: 290px;
+            flex-shrink: 0;
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 20px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            height: fit-content;
+            position: sticky;
+            top: 16px;
+            max-height: calc(100vh - 36px);
+            overflow-y: auto;
+        }
+
+        .filters-panel::-webkit-scrollbar { width: 4px; }
+        .filters-panel::-webkit-scrollbar-track { background: transparent; }
+        .filters-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+        .filter-group h3 {
+            font-size: 0.65rem;
+            color: rgba(255,255,255,0.35);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .custom-select-wrap { position: relative; }
+        .custom-select-wrap::after {
+            content: '▾';
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255,255,255,0.3);
+            pointer-events: none;
+            font-size: 0.9rem;
+        }
+
+        select {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.08);
+            font-size: 0.82rem;
+            background: rgba(255,255,255,0.04);
+            color: #e0e6f0;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        select:hover { border-color: rgba(96, 165, 250, 0.4); background: rgba(255,255,255,0.06); }
+        select:focus { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15); }
+        select option { background: #1a1f3a; color: #e0e6f0; }
+
+        .search-input {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.08);
+            font-size: 0.82rem;
+            background: rgba(255,255,255,0.04);
+            color: #e0e6f0;
+            outline: none;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .search-input::placeholder { color: rgba(255,255,255,0.2); }
+        .search-input:hover { border-color: rgba(96, 165, 250, 0.4); }
+        .search-input:focus { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15); }
+
+        /* ACTIVE FILTERS INDICATOR */
+        .active-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            min-height: 28px;
+        }
+
+        .filter-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            background: rgba(96, 165, 250, 0.12);
+            color: #60a5fa;
+            border: 1px solid rgba(96, 165, 250, 0.2);
+            animation: tagAppear 0.3s ease;
+        }
+
+        @keyframes tagAppear {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .filter-tag .remove-tag {
+            cursor: pointer;
+            margin-left: 2px;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+        .filter-tag .remove-tag:hover { opacity: 1; }
+
+        .btn-clear {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 700;
+            padding: 13px;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-clear:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-clear:active { transform: translateY(0); }
+
+        /* CONTENT AREA */
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .results-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 4px;
+        }
+
+        .results-count {
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.4);
+        }
+
+        .results-count span {
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+            font-size: 1rem;
+        }
+
+        .view-toggle { display: flex; gap: 6px; }
+
+        .view-btn {
+            width: 36px; height: 36px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.03);
+            color: rgba(255,255,255,0.4);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .view-btn.active, .view-btn:hover {
+            background: rgba(96, 165, 250, 0.15);
+            border-color: rgba(96, 165, 250, 0.3);
+            color: #60a5fa;
+        }
+
+        /* TABLE */
+        .table-container {
+            flex: 1;
+            background: rgba(255,255,255,0.02);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 350px;
+        }
+
+        .table-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0;
+        }
+
+        .table-wrapper::-webkit-scrollbar { width: 6px; }
+        .table-wrapper::-webkit-scrollbar-track { background: transparent; }
+        .table-wrapper::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        thead { position: sticky; top: 0; z-index: 10; }
+
+        th {
+            padding: 14px 18px;
+            font-weight: 700;
+            color: rgba(255,255,255,0.3);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            background: rgba(255,255,255,0.03);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 18px;
+            font-size: 0.85rem;
+            vertical-align: middle;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+
+        tbody tr {
+            transition: all 0.25s ease;
+            animation: rowAppear 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes rowAppear {
+            from { opacity: 0; transform: translateX(-15px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        tbody tr:hover {
+            background: rgba(96, 165, 250, 0.06);
+        }
+
+        .idevice-name {
+            font-weight: 600;
+            color: #e0e6f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .idevice-icon {
+            width: 32px; height: 32px;
+            border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+            background: rgba(96,165,250,0.1);
+        }
+
+        .badge {
+            padding: 5px 12px;
+            border-radius: 18px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        .bg-fund { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.2); }
+        .bg-abp { background: rgba(251, 146, 60, 0.15); color: #fb923c; border: 1px solid rgba(251, 146, 60, 0.2); }
+        .bg-simu { background: rgba(250, 204, 21, 0.12); color: #fbbf24; border: 1px solid rgba(250, 204, 21, 0.2); }
+        .bg-eval { background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.2); }
+        .bg-gami { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.2); }
+
+        .complexity-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .complexity-bar { display: flex; gap: 3px; }
+
+        .complexity-dot {
+            width: 5px; height: 14px;
+            border-radius: 3px;
+            background: rgba(255,255,255,0.08);
+            transition: background 0.3s;
+        }
+
+        .complexity-dot.active { background: #4ade80; box-shadow: 0 0 6px rgba(74, 222, 128, 0.4); }
+        .complexity-dot.active-media { background: #fbbf24; box-shadow: 0 0 6px rgba(251, 191, 36, 0.4); }
+        .complexity-dot.active-alta { background: #f87171; box-shadow: 0 0 6px rgba(248, 113, 113, 0.4); }
+
+        .btn-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 16px;
+            background: linear-gradient(135deg, rgba(96, 165, 250, 0.2), rgba(167, 139, 250, 0.2));
+            color: #60a5fa;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(96, 165, 250, 0.15);
+            white-space: nowrap;
+        }
+
+        .btn-link:hover {
+            background: linear-gradient(135deg, rgba(96, 165, 250, 0.35), rgba(167, 139, 250, 0.35));
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(96, 165, 250, 0.2);
+        }
+
+        /* GRID VIEW */
+        .grid-view {
+            display: none;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 14px;
+            overflow-y: auto;
+            padding: 4px;
+            flex: 1;
+            min-height: 350px;
+        }
+
+        .grid-view.active { display: grid; }
+        .table-container.hidden { display: none; }
+
+        .idevice-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 22px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            animation: cardAppear 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        @keyframes cardAppear {
+            from { opacity: 0; transform: translateY(15px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .idevice-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(96, 165, 250, 0.2);
+            box-shadow: 0 16px 35px rgba(0,0,0,0.3);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; }
+        .card-name { font-size: 1rem; font-weight: 700; color: #e0e6f0; margin-top: 6px; }
+        .card-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+        .card-info { display: flex; flex-direction: column; gap: 7px; }
+        .card-info-row { display: flex; justify-content: space-between; font-size: 0.76rem; }
+        .card-info-label { color: rgba(255,255,255,0.3); }
+        .card-info-value { color: rgba(255,255,255,0.65); font-weight: 500; }
+        .card-action { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.06); }
+
+        /* EMPTY STATE */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 50px 20px;
+            color: rgba(255,255,255,0.3);
+            grid-column: 1 / -1;
+        }
+
+        .empty-state-icon { font-size: 3rem; margin-bottom: 14px; }
+        .empty-state-text { font-size: 1rem; font-weight: 600; }
+        .empty-state-sub { font-size: 0.82rem; margin-top: 6px; color: rgba(255,255,255,0.2); text-align: center; max-width: 300px; }
+
+        .empty-state .suggestion {
+            margin-top: 16px;
+            padding: 10px 18px;
+            background: rgba(96, 165, 250, 0.08);
+            border: 1px solid rgba(96, 165, 250, 0.15);
+            border-radius: 12px;
+            font-size: 0.8rem;
+            color: #60a5fa;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .empty-state .suggestion:hover {
+            background: rgba(96, 165, 250, 0.15);
+            transform: translateY(-1px);
+        }
+
+        /* FLOATING SHAPES */
+        .floating-shapes {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.02;
+            animation: floatShape 25s infinite ease-in-out;
+        }
+
+        .shape:nth-child(1) { width: 500px; height: 500px; background: #60a5fa; top: -150px; right: -150px; animation-delay: 0s; }
+        .shape:nth-child(2) { width: 400px; height: 400px; background: #a78bfa; bottom: -100px; left: -100px; animation-delay: -8s; }
+        .shape:nth-child(3) { width: 300px; height: 300px; background: #f472b6; top: 40%; left: 60%; animation-delay: -16s; }
+
+        @keyframes floatShape {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(40px, -40px) scale(1.1); }
+            50% { transform: translate(-30px, 30px) scale(0.95); }
+            75% { transform: translate(20px, 20px) scale(1.05); }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .dashboard-container { flex-direction: column; }
+            .filters-panel {
+                width: 100%;
+                position: static;
+                flex-direction: row;
+                flex-wrap: wrap;
+                max-height: none;
+            }
+            .filter-group { flex: 1; min-width: 180px; }
+            .btn-clear { width: 100%; }
+            .header { flex-direction: column; gap: 16px; text-align: center; }
+            .header-left { flex-direction: column; }
+            .header-stats { justify-content: center; flex-wrap: wrap; }
+            .header-text h1 { font-size: 1.2rem; }
+        }
+
+        @media (max-width: 600px) {
+            .app-wrapper { padding: 10px; }
+            .header { padding: 18px; border-radius: 16px; }
+            .stat-item { padding: 8px 12px; }
+            .stat-number { font-size: 1.4rem; }
+            .cat-pill { padding: 8px 14px; font-size: 0.72rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+    
+    <canvas id="bgCanvas"></canvas>
+
+    <div class="app-wrapper">
+        <div class="header">
+            <div class="header-left">
+                <div class="header-logo">🎓</div>
+                <div class="header-text">
+                    <h1>MATRIZ DE SELECCIÓN RÁPIDA DE IDEVICES</h1>
+                    <p>Repositorio completo · eXeLearning · Herramienta para Diseñadores Instruccionales</p>
+                </div>
+            </div>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="totalCount">33</div>
+                    <div class="stat-label">Total</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="shownCount">33</div>
+                    <div class="stat-label">Visibles</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="category-bar" id="categoryBar"></div>
+
+        <div class="dashboard-container">
+            <div class="filters-panel">
+                <div class="filter-group">
+                    <h3>🔍 Buscar iDevice</h3>
+                    <input type="text" class="search-input" id="searchInput" placeholder="Nombre, categoría..." oninput="filterData()">
+                </div>
+
+                <div class="filter-group">
+                    <h3>🎯 Objetivo Pedagógico</h3>
+                    <div class="custom-select-wrap">
+                        <select id="objetivoFilter" onchange="filterData()">
+                            <option value="Todos">Todos los objetivos</option>
+                            <option value="Comprender">Comprender / Leer</option>
+                            <option value="Reflexionar">Reflexionar / Analizar</option>
+                            <option value="Experimentar">Experimentar / Simular</option>
+                            <option value="Evaluar">Evaluar Conocimiento</option>
+                            <option value="Gamificar">Gamificar / Jugar</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <h3> Taxonomía de Bloom</h3>
+                    <div class="custom-select-wrap">
+                        <select id="bloomFilter" onchange="filterData()">
+                            <option value="Todos">Todos los niveles</option>
+                            <option value="Recordar">Recordar</option>
+                            <option value="Comprender">Comprender</option>
+                            <option value="Aplicar">Aplicar</option>
+                            <option value="Analizar">Analizar</option>
+                            <option value="Evaluar">Evaluar</option>
+                            <option value="Crear">Crear</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <h3> Nivel de Complejidad</h3>
+                    <div class="custom-select-wrap">
+                        <select id="complejidadFilter" onchange="filterData()">
+                            <option value="Todos">Todos los niveles</option>
+                            <option value="Baja">Baja</option>
+                            <option value="Media">Media</option>
+                            <option value="Alta">Alta</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <h3>🏷️ Filtros Activos</h3>
+                    <div class="active-filters" id="activeFilters">
+                        <span style="color: rgba(255,255,255,0.2); font-size: 0.78rem;">Sin filtros activos</span>
+                    </div>
+                </div>
+
+                <button class="btn-clear" onclick="resetFilters()">⟲ Restablecer Filtros</button>
+            </div>
+
+            <div class="content-area">
+                <div class="results-bar">
+                    <div class="results-count">Mostrando <span id="resultsNum">33</span> iDevices</div>
+                    <div class="view-toggle">
+                        <button class="view-btn active" id="tableViewBtn" onclick="setView('table')" title="Vista tabla"></button>
+                        <button class="view-btn" id="gridViewBtn" onclick="setView('grid')" title="Vista tarjetas">⊞</button>
+                    </div>
+                </div>
+
+                <div class="table-container" id="tableContainer">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>IDEVICE</th>
+                                    <th>CATEGORÍA</th>
+                                    <th>OBJETIVO PEDAGÓGICO</th>
+                                    <th>BLOOM DIGITAL</th>
+                                    <th>COMPLEJIDAD</th>
+                                    <th>ACCIÓN</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="grid-view" id="gridView"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const baseUrl = "https://repositoriosderecursosparaovav4bis.netlify.app/";
+        
+        const idevicesData = [
+            // FUNDAMENTACIÓN (5)
+            { nombre: "Objetivos", categoria: "Fundamentación", claseCat: "bg-fund", icon: "🎯", objetivo: "Comprender / Leer", bloom: "Analizar", complejidad: "Baja", url: baseUrl + "objetivos" },
+            { nombre: "Conocimiento previo", categoria: "Fundamentación", claseCat: "bg-fund", icon: "🧠", objetivo: "Reflexionar / Analizar", bloom: "Recordar", complejidad: "Baja", url: baseUrl + "conocimiento_previo" },
+            { nombre: "Texto", categoria: "Fundamentación", claseCat: "bg-fund", icon: "📝", objetivo: "Comprender / Leer", bloom: "Comprender", complejidad: "Baja", url: baseUrl + "texto" },
+            { nombre: "Texto libre", categoria: "Fundamentación", claseCat: "bg-fund", icon: "📄", objetivo: "Comprender / Leer", bloom: "Comprender", complejidad: "Baja", url: baseUrl + "texto_libre" },
+            { nombre: "Contenido DUA", categoria: "Fundamentación", claseCat: "bg-fund", icon: "♿", objetivo: "Comprender / Leer", bloom: "Comprender", complejidad: "Media", url: baseUrl + "contenido_dua" },
+
+            // ANÁLISIS, REFLEXIÓN Y ABP (5)
+            { nombre: "Caso práctico", categoria: "Análisis/ABP", claseCat: "bg-abp", icon: "🔬", objetivo: "Reflexionar / Analizar", bloom: "Evaluar", complejidad: "Alta", url: baseUrl + "caso_prctico" },
+            { nombre: "Actividad", categoria: "Análisis/ABP", claseCat: "bg-abp", icon: "", objetivo: "Reflexionar / Analizar", bloom: "Aplicar", complejidad: "Media", url: baseUrl + "actividad" },
+            { nombre: "Tarea", categoria: "Análisis/ABP", claseCat: "bg-abp", icon: "✍️", objetivo: "Reflexionar / Analizar", bloom: "Crear", complejidad: "Alta", url: baseUrl + "tarea" },
+            { nombre: "Reflexión", categoria: "Análisis/ABP", claseCat: "bg-abp", icon: "💭", objetivo: "Reflexionar / Analizar", bloom: "Analizar", complejidad: "Baja", url: baseUrl + "reflexin" },
+            { nombre: "Actividad de lectura", categoria: "Análisis/ABP", claseCat: "bg-abp", icon: "", objetivo: "Comprender / Leer", bloom: "Comprender", complejidad: "Media", url: baseUrl + "actividad_de_lectura" },
+
+            // SIMULACIÓN Y MULTIMEDIA (2)
+            { nombre: "Actividad de geogebra", categoria: "Simulación/Multimedia", claseCat: "bg-simu", icon: "📐", objetivo: "Experimentar / Simular", bloom: "Aplicar", complejidad: "Alta", url: baseUrl + "actividad_de_geogebra" },
+            { nombre: "Video interactivo", categoria: "Simulación/Multimedia", claseCat: "bg-simu", icon: "🎬", objetivo: "Experimentar / Simular", bloom: "Analizar", complejidad: "Alta", url: baseUrl + "video_interactivo" },
+
+            // EVALUACIÓN (7)
+            { nombre: "Actividad desplegable", categoria: "Evaluación", claseCat: "bg-eval", icon: "📂", objetivo: "Evaluar Conocimiento", bloom: "Comprender", complejidad: "Media", url: baseUrl + "actividad_desplegable" },
+            { nombre: "Pregunta Verdadero-Falso", categoria: "Evaluación", claseCat: "bg-eval", icon: "✅", objetivo: "Evaluar Conocimiento", bloom: "Comprender", complejidad: "Baja", url: baseUrl + "pregunta_verdaderofalso" },
+            { nombre: "Pregunta de Elección Múltiple", categoria: "Evaluación", claseCat: "bg-eval", icon: "🔘", objetivo: "Evaluar Conocimiento", bloom: "Recordar", complejidad: "Baja", url: baseUrl + "pregunta_de_eleccin_mltiple" },
+            { nombre: "Pregunta de Selección Múltiple", categoria: "Evaluación", claseCat: "bg-eval", icon: "☑️", objetivo: "Evaluar Conocimiento", bloom: "Analizar", complejidad: "Media", url: baseUrl + "pregunta_de_seleccin_mltiple" },
+            { nombre: "Lista desordenada", categoria: "Evaluación", claseCat: "bg-eval", icon: "🔀", objetivo: "Evaluar Conocimiento", bloom: "Analizar", complejidad: "Media", url: baseUrl + "lista_desordenada" },
+            { nombre: "Cuestionario SCORM", categoria: "Evaluación", claseCat: "bg-eval", icon: "📊", objetivo: "Evaluar Conocimiento", bloom: "Evaluar", complejidad: "Media", url: baseUrl + "cuestionario_scorm" },
+            { nombre: "Rellenar huecos", categoria: "Evaluación", claseCat: "bg-eval", icon: "", objetivo: "Evaluar Conocimiento", bloom: "Recordar", complejidad: "Media", url: baseUrl + "rellenar_huecos" },
+
+            // GAMIFICACIÓN (14)
+            { nombre: "Adivina", categoria: "Gamificación", claseCat: "bg-gami", icon: "🎲", objetivo: "Gamificar / Jugar", bloom: "Recordar", complejidad: "Media", url: baseUrl + "adivina" },
+            { nombre: "Candado", categoria: "Gamificación", claseCat: "bg-gami", icon: "🔒", objetivo: "Gamificar / Jugar", bloom: "Aplicar", complejidad: "Alta", url: baseUrl + "candado" },
+            { nombre: "Clasifica", categoria: "Gamificación", claseCat: "bg-gami", icon: "🏷️", objetivo: "Gamificar / Jugar", bloom: "Analizar", complejidad: "Media", url: baseUrl + "clasifica" },
+            { nombre: "Completa", categoria: "Gamificación", claseCat: "bg-gami", icon: "🧩", objetivo: "Gamificar / Jugar", bloom: "Recordar", complejidad: "Baja", url: baseUrl + "completa" },
+            { nombre: "Desafío", categoria: "Gamificación", claseCat: "bg-gami", icon: "⚡", objetivo: "Gamificar / Jugar", bloom: "Evaluar", complejidad: "Alta", url: baseUrl + "desafo" },
+            { nombre: "Mapa", categoria: "Gamificación", claseCat: "bg-gami", icon: "️", objetivo: "Gamificar / Jugar", bloom: "Comprender", complejidad: "Media", url: baseUrl + "mapa" },
+            { nombre: "Operaciones matemáticas", categoria: "Gamificación", claseCat: "bg-gami", icon: "🔢", objetivo: "Gamificar / Jugar", bloom: "Aplicar", complejidad: "Baja", url: baseUrl + "operaciones_matemticas" },
+            { nombre: "Ordena", categoria: "Gamificación", claseCat: "bg-gami", icon: "", objetivo: "Gamificar / Jugar", bloom: "Analizar", complejidad: "Media", url: baseUrl + "ordena" },
+            { nombre: "Problemas matemáticos", categoria: "Gamificación", claseCat: "bg-gami", icon: "➗", objetivo: "Gamificar / Jugar", bloom: "Aplicar", complejidad: "Media", url: baseUrl + "problemas_matemticos" },
+            { nombre: "QuExt", categoria: "Gamificación", claseCat: "bg-gami", icon: "❓", objetivo: "Gamificar / Jugar", bloom: "Recordar", complejidad: "Media", url: baseUrl + "quext" },
+            { nombre: "Relaciona", categoria: "Gamificación", claseCat: "bg-gami", icon: "", objetivo: "Gamificar / Jugar", bloom: "Comprender", complejidad: "Media", url: baseUrl + "relaciona" },
+            { nombre: "Rosco", categoria: "Gamificación", claseCat: "bg-gami", icon: "🍩", objetivo: "Gamificar / Jugar", bloom: "Recordar", complejidad: "Media", url: baseUrl + "rosco" },
+            { nombre: "Selecciona", categoria: "Gamificación", claseCat: "bg-gami", icon: "👆", objetivo: "Gamificar / Jugar", bloom: "Recordar", complejidad: "Baja", url: baseUrl + "selecciona" },
+            { nombre: "Selecciona (multimedia)", categoria: "Gamificación", claseCat: "bg-gami", icon: "️", objetivo: "Gamificar / Jugar", bloom: "Comprender", complejidad: "Media", url: baseUrl + "selecciona_multimedia" }
+        ];
+
+        const tableBody = document.getElementById('tableBody');
+        const gridView = document.getElementById('gridView');
+
+        function getComplexityHTML(complejidad) {
+            const level = complejidad === 'Baja' ? 1 : complejidad === 'Media' ? 2 : 3;
+            let dots = '';
+            for(let i = 1; i <= 3; i++) {
+                let cls = 'complexity-dot';
+                if(i <= level) {
+                    if(level === 1) cls += ' active';
+                    else if(level === 2) cls += ' active-media';
+                    else cls += ' active-alta';
+                }
+                dots += `<div class="${cls}"></div>`;
+            }
+            return `<div class="complexity-indicator"><div class="complexity-bar">${dots}</div><span style="font-size:0.78rem;color:rgba(255,255,255,0.55)">${complejidad}</span></div>`;
+        }
+
+        function renderTable(data) {
+            tableBody.innerHTML = '';
+            if(data.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="6">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔭</div>
+                        <div class="empty-state-text">No se encontraron resultados</div>
+                        <div class="empty-state-sub">Los filtros actuales son incompatibles entre sí. Intenta ajustar alguno.</div>
+                        <div class="suggestion" onclick="resetFilters()">⟲ Limpiar todos los filtros</div>
+                    </div>
+                </td></tr>`;
+                return;
+            }
+
+            data.forEach((item, idx) => {
+                const row = document.createElement('tr');
+                row.style.animationDelay = `${idx * 0.03}s`;
+                row.innerHTML = `
+                    <td><div class="idevice-name"><div class="idevice-icon">${item.icon}</div>${item.nombre}</div></td>
+                    <td><span class="badge ${item.claseCat}">${item.categoria}</span></td>
+                    <td>${item.objetivo}</td>
+                    <td>${item.bloom}</td>
+                    <td>${getComplexityHTML(item.complejidad)}</td>
+                    <td><a href="${item.url}" target="_blank" class="btn-link">Abrir ↗</a></td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function renderGrid(data) {
+            gridView.innerHTML = '';
+            if(data.length === 0) {
+                gridView.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔭</div>
+                        <div class="empty-state-text">No se encontraron resultados</div>
+                        <div class="empty-state-sub">Los filtros actuales son incompatibles entre sí. Intenta ajustar alguno.</div>
+                        <div class="suggestion" onclick="resetFilters()">⟲ Limpiar todos los filtros</div>
+                    </div>`;
+                return;
+            }
+
+            data.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'idevice-card';
+                card.style.animationDelay = `${idx * 0.04}s`;
+                card.innerHTML = `
+                    <div class="card-header">
+                        <div>
+                            <div style="font-size:1.8rem;">${item.icon}</div>
+                            <div class="card-name">${item.nombre}</div>
+                        </div>
+                    </div>
+                    <div class="card-badges">
+                        <span class="badge ${item.claseCat}">${item.categoria}</span>
+                    </div>
+                    <div class="card-info">
+                        <div class="card-info-row">
+                            <span class="card-info-label">Objetivo</span>
+                            <span class="card-info-value">${item.objetivo}</span>
+                        </div>
+                        <div class="card-info-row">
+                            <span class="card-info-label">Bloom</span>
+                            <span class="card-info-value">${item.bloom}</span>
+                        </div>
+                        <div class="card-info-row">
+                            <span class="card-info-label">Complejidad</span>
+                            <span class="card-info-value">${getComplexityHTML(item.complejidad)}</span>
+                        </div>
+                    </div>
+                    <div class="card-action">
+                        <a href="${item.url}" target="_blank" class="btn-link" style="width:100%;justify-content:center;">Abrir iDevice ↗</a>
+                    </div>
+                `;
+                gridView.appendChild(card);
+            });
+        }
+
+        let currentView = 'table';
+
+        function setView(view) {
+            currentView = view;
+            const tableContainer = document.getElementById('tableContainer');
+            const tableBtn = document.getElementById('tableViewBtn');
+            const gridBtn = document.getElementById('gridViewBtn');
+
+            if(view === 'table') {
+                tableContainer.classList.remove('hidden');
+                gridView.classList.remove('active');
+                tableBtn.classList.add('active');
+                gridBtn.classList.remove('active');
+            } else {
+                tableContainer.classList.add('hidden');
+                gridView.classList.add('active');
+                gridBtn.classList.add('active');
+                tableBtn.classList.remove('active');
+            }
+        }
+
+        // Use null/undefined to mean "no filter active" for category
+        let activeCategory = null;
+
+        function setChip(el) {
+            const cat = el.dataset.cat;
+            
+            document.querySelectorAll('.cat-pill').forEach(c => c.classList.remove('active-pill'));
+            
+            if(cat === 'Todos') {
+                activeCategory = null;
+            } else {
+                activeCategory = cat;
+                el.classList.add('active-pill');
+            }
+            filterData();
+        }
+
+        function filterByCategory(cat) {
+            activeCategory = cat;
+            document.querySelectorAll('.cat-pill').forEach(c => c.classList.remove('active-pill'));
+            const matchingPill = document.querySelector(`.cat-pill[data-cat="${cat}"]`);
+            if(matchingPill) matchingPill.classList.add('active-pill');
+            filterData();
+        }
+
+        function getActiveFilterTags() {
+            const tags = [];
+            
+            const objVal = document.getElementById('objetivoFilter').value;
+            const bloomVal = document.getElementById('bloomFilter').value;
+            const compVal = document.getElementById('complejidadFilter').value;
+            const searchVal = document.getElementById('searchInput').value.trim();
+            
+            if(activeCategory) tags.push({ label: `Cat: ${activeCategory}`, color: 'pill-' + getCatKey(activeCategory) });
+            if(objVal !== 'Todos') tags.push({ label: `Obj: ${objVal}`, color: 'pill-eval' });
+            if(bloomVal !== 'Todos') tags.push({ label: `Bloom: ${bloomVal}`, color: 'pill-gami' });
+            if(compVal !== 'Todos') tags.push({ label: `Comp: ${compVal}`, color: 'pill-abp' });
+            if(searchVal) tags.push({ label: `"${searchVal}"`, color: 'pill-simu' });
+            
+            return tags;
+        }
+
+        function getCatKey(cat) {
+            if(cat.includes('Fundamentación')) return 'fund';
+            if(cat.includes('Análisis')) return 'abp';
+            if(cat.includes('Simulación')) return 'simu';
+            if(cat.includes('Evaluación')) return 'eval';
+            if(cat.includes('Gamificación')) return 'gami';
+            return 'fund';
+        }
+
+        function updateActiveFiltersUI() {
+            const container = document.getElementById('activeFilters');
+            const tags = getActiveFilterTags();
+            
+            if(tags.length === 0) {
+                container.innerHTML = '<span style="color: rgba(255,255,255,0.2); font-size: 0.78rem;">Sin filtros activos</span>';
+                return;
+            }
+            
+            container.innerHTML = tags.map(t => 
+                `<span class="filter-tag"><span>${t.label}</span></span>`
+            ).join('');
+        }
+
+        function filterData() {
+            const objetivoValue = document.getElementById('objetivoFilter').value;
+            const bloomValue = document.getElementById('bloomFilter').value;
+            const complejidadValue = document.getElementById('complejidadFilter').value;
+            const searchValue = document.getElementById('searchInput').value.toLowerCase().trim();
+            
+            let filteredData = [...idevicesData];
+            
+            // Category chip filter
+            if(activeCategory) {
+                filteredData = filteredData.filter(item => item.categoria === activeCategory);
+            }
+            
+            // Objective filter
+            if(objetivoValue !== 'Todos') {
+                filteredData = filteredData.filter(item => item.objetivo.includes(objetivoValue));
+            }
+            
+            // Bloom filter
+            if(bloomValue !== 'Todos') {
+                filteredData = filteredData.filter(item => item.bloom === bloomValue);
+            }
+            
+            // Complexity filter
+            if(complejidadValue !== 'Todos') {
+                filteredData = filteredData.filter(item => item.complejidad === complejidadValue);
+            }
+            
+            // Search filter
+            if(searchValue) {
+                filteredData = filteredData.filter(item => 
+                    item.nombre.toLowerCase().includes(searchValue) || 
+                    item.categoria.toLowerCase().includes(searchValue) ||
+                    item.objetivo.toLowerCase().includes(searchValue) ||
+                    item.bloom.toLowerCase().includes(searchValue) ||
+                    item.complejidad.toLowerCase().includes(searchValue)
+                );
+            }
+            
+            renderTable(filteredData);
+            renderGrid(filteredData);
+            document.getElementById('shownCount').textContent = filteredData.length;
+            document.getElementById('resultsNum').textContent = filteredData.length;
+            updateActiveFiltersUI();
+        }
+
+        function resetFilters() {
+            document.getElementById('objetivoFilter').value = 'Todos';
+            document.getElementById('bloomFilter').value = 'Todos';
+            document.getElementById('complejidadFilter').value = 'Todos';
+            document.getElementById('searchInput').value = '';
+            activeCategory = null;
+            
+            document.querySelectorAll('.cat-pill').forEach(c => c.classList.remove('active-pill'));
+            
+            renderTable(idevicesData);
+            renderGrid(idevicesData);
+            document.getElementById('shownCount').textContent = idevicesData.length;
+            document.getElementById('resultsNum').textContent = idevicesData.length;
+            updateActiveFiltersUI();
+        }
+
+        function renderCategoryBar() {
+            const bar = document.getElementById('categoryBar');
+            const cats = [
+                { key: 'Fundamentación', label: 'Fundamentación', cls: 'pill-fund', icon: '📘', count: 5 },
+                { key: 'Análisis/ABP', label: 'Análisis/ABP', cls: 'pill-abp', icon: '🔬', count: 5 },
+                { key: 'Simulación/Multimedia', label: 'Simulación', cls: 'pill-simu', icon: '🎬', count: 2 },
+                { key: 'Evaluación', label: 'Evaluación', cls: 'pill-eval', icon: '📊', count: 7 },
+                { key: 'Gamificación', label: 'Gamificación', cls: 'pill-gami', icon: '🎮', count: 14 }
+            ];
+
+            bar.innerHTML = `
+                <div class="cat-pill active-pill" data-cat="Todos" onclick="setChip(this)">
+                    📚 Todos <span class="cat-count">33</span>
+                </div>
+            ` + cats.map(c => `
+                <div class="cat-pill ${c.cls}" data-cat="${c.key}" onclick="filterByCategory('${c.key}')">
+                    ${c.icon} ${c.label} <span class="cat-count">${c.count}</span>
+                </div>
+            `).join('');
+        }
+
+        // ANIMATED BACKGROUND
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let mousePos = { x: null, y: null };
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        document.addEventListener('mousemove', (e) => {
+            mousePos.x = e.clientX;
+            mousePos.y = e.clientY;
+        });
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 1.5 + 0.3;
+                this.speedX = (Math.random() - 0.5) * 0.35;
+                this.speedY = (Math.random() - 0.5) * 0.35;
+                this.opacity = Math.random() * 0.2 + 0.03;
+                this.hue = 210 + Math.random() * 80;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if(mousePos.x !== null) {
+                    const dx = mousePos.x - this.x;
+                    const dy = mousePos.y - this.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if(dist < 130) {
+                        const force = (130 - dist) / 130;
+                        this.x -= dx * force * 0.006;
+                        this.y -= dy * force * 0.006;
+                    }
+                }
+
+                if(this.x < -10 || this.x > canvas.width + 10) this.speedX *= -1;
+                if(this.y < -10 || this.y > canvas.height + 10) this.speedY *= -1;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${this.hue}, 70%, 60%, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = Math.min(60, Math.floor((canvas.width * canvas.height) / 20000));
+            for(let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function connectParticles() {
+            for(let i = 0; i < particles.length; i++) {
+                for(let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if(dist < 120) {
+                        const op = (1 - dist / 120) * 0.05;
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(96, 165, 250, ${op})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            connectParticles();
+            requestAnimationFrame(animate);
+        }
+
+        // INIT
+        initParticles();
+        animate();
+        window.addEventListener('resize', () => { resizeCanvas(); initParticles(); });
+
+        renderCategoryBar();
+        renderTable(idevicesData);
+        renderGrid(idevicesData);
+        updateActiveFiltersUI();
+    </script>
+</body>
+</html>
+
